@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivative-free optimization for constrained learning · Hoonki Yeo</title>
+  <meta name="description" content="Ongoing research on derivative-free stochastic optimization for constrained single-index learning, with Prof. Sen Na at Georgia Tech.">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://hoonkiyeo.github.io/research-dfssqp.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper:#fbfaf7; --ink:#25332f; --body:#47524e; --muted:#68726c;
+      --blue:#315f79; --blue-light:#edf3f5; --line:#dedfd7;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    * {box-sizing:border-box}
+    html {scroll-padding-top:100px}
+    body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+    h1,h2,h3,p,figure {margin:0}
+    h1,h2,h3 {font-weight:500}
+    p+p {margin-top:14px}
+    a {color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+    a:hover {color:#183c54}
+    a:focus-visible {outline:2px solid var(--blue);outline-offset:5px;border-radius:2px}
+    .wrap {width:min(1040px,calc(100% - 80px));margin-inline:auto}
+    .skip {position:fixed;left:10px;top:10px;z-index:100;padding:8px 15px;background:var(--ink);color:#fff;transform:translateY(-160%)}
+    .skip:focus {transform:none}
+    .site-header {position:sticky;top:0;z-index:20;background:rgba(251,250,247,.96);border-bottom:1px solid var(--line)}
+    .nav {min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand {white-space:nowrap;font-family:var(--serif);font-size:24px;letter-spacing:-.7px;color:var(--ink);text-decoration:none}
+    .nav-links {display:flex;align-items:center;gap:30px}
+    .nav-links a {white-space:nowrap;font-size:14px;color:var(--body);text-decoration:none;padding-block:12px}
+    .nav-links a:hover,.nav-links a.active {color:var(--blue);text-decoration:underline}
+    .hero {padding:62px 0 43px}
+    .back {font-size:14px;text-decoration:none;color:var(--blue)}
+    .back:hover {text-decoration:underline}
+    .project-meta {display:flex;flex-wrap:wrap;gap:6px 19px;align-items:center;color:var(--muted);font-size:13px;margin:24px 0 14px}
+    .project-meta .status {color:var(--blue);font-weight:500}
+    .hero h1 {max-width:950px;font-family:var(--serif);font-size:clamp(37px,5.1vw,59px);line-height:1.13;letter-spacing:-1.8px}
+    .hero .lead {max-width:780px;margin-top:20px;color:var(--body);font-size:19px;line-height:1.65;letter-spacing:-.15px}
+    .section {border-top:1px solid var(--line);padding:40px 0}
+    .section-grid {display:grid;grid-template-columns:190px minmax(0,1fr);gap:44px}
+    .section-grid>* {min-width:0}
+    .section-heading {font-family:var(--serif);font-size:28px;line-height:1.25;letter-spacing:-.7px}
+    .prose {color:var(--body)}
+    .prose strong {color:var(--ink);font-weight:600}
+    .math-block {margin:19px 0 13px;padding:25px 20px;border:1px solid #d9e2e5;background:var(--blue-light);border-radius:4px;overflow-x:auto;color:var(--ink)}
+    .math-block math {font-size:1.28rem;line-height:1.4}
+    .math-note {font-size:15px;color:var(--body);line-height:1.7}
+    .model-key {display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;margin:15px 0 23px;font-size:14px;line-height:1.6}
+    .model-key>div {border-left:2px solid #b7cbd4;padding:3px 0 3px 13px}
+    .model-key strong {display:block;margin-bottom:3px}
+    .subheading {font-size:16px;font-weight:600;color:var(--ink);margin-top:26px}
+    .workflow {margin-top:20px;padding:19px 20px 16px;border:1px solid #d9e2e5;border-radius:4px;background:#f2f6f7}
+    .workflow-label {font-size:13px;font-weight:600;color:var(--blue);margin-bottom:13px}
+    .workflow-row {display:grid;grid-template-columns:minmax(0,.85fr) 18px minmax(0,1.6fr) 18px minmax(0,.85fr);gap:8px;align-items:center}
+    .workflow-node {text-align:left;padding:13px 11px;border:1px solid #d5dfe2;border-radius:3px;background:#fff;min-width:0}
+    .workflow-node strong {display:block;font-size:14px;line-height:1.35}
+    .workflow-node span {display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--body)}
+    .inner-box {border:1px solid #b7cbd4;border-radius:3px;padding:10px;background:#e7eff2}
+    .inner-label {font-size:12px;color:var(--blue);font-weight:600;margin-bottom:7px}
+    .inner-box .workflow-node+.workflow-node {margin-top:7px}
+    .flow-arrow {text-align:center;color:var(--blue);font-size:20px;font-weight:500;line-height:1}
+    .return-flow {margin-top:13px;border-top:1px dashed #a9bcc6;padding-top:10px;text-align:center;font-size:13px;line-height:1.55;color:var(--blue)}
+    figcaption {margin-top:9px;color:var(--muted);font-size:13px;line-height:1.6}
+    .research-list {display:grid;gap:0;margin-top:20px}
+    .research-item {display:grid;grid-template-columns:minmax(0,165px) minmax(0,1fr);gap:20px;padding:17px 0;border-top:1px solid var(--line)}
+    .research-item h3 {font-size:15px;font-weight:600;line-height:1.5;color:var(--ink)}
+    .research-item p {font-size:15px;line-height:1.7}
+    .research-item:last-child {padding-bottom:0}
+    .focus-note {padding:18px 20px;margin-top:19px;border-left:3px solid #b7cbd4;background:#f2f6f7;color:var(--body)}
+    .focus-note p {font-size:15px}
+    .footer {border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+    .footer-inner {display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .footer a {color:var(--body);text-decoration:none}
+    .footer a:hover {text-decoration:underline}
+    @media(max-width:760px) {
+      .wrap {width:calc(100% - 40px)}
+      .nav {min-height:66px;gap:12px}
+      .nav-links {gap:16px}
+      .brand {font-size:21px}
+      .hero {padding:42px 0 34px}
+      .hero h1 {letter-spacing:-1px}
+      .hero .lead {font-size:17px}
+      .section {padding:30px 0}
+      .section-grid {grid-template-columns:1fr;gap:15px}
+      .section-heading {font-size:25px}
+      .math-block {padding:20px 12px}
+      .math-block math {font-size:1.13rem}
+    }
+    @media(max-width:460px) {
+      .wrap {width:calc(100% - 32px)}
+      .nav-links {gap:12px}
+      .nav-links a {font-size:13px}
+      .nav-links a:first-child {display:none}
+      .model-key {grid-template-columns:1fr}
+      .workflow {padding:14px}
+      .workflow-row {grid-template-columns:1fr;gap:8px}
+      .workflow-node {text-align:left}
+      .flow-arrow {transform:rotate(90deg)}
+      .research-item {grid-template-columns:1fr;gap:5px;padding:14px 0}
+      .footer-inner {align-items:flex-start;flex-direction:column;gap:8px}
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="nav wrap">
+    <a class="brand" href="index.html#home">Hoonki Yeo</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="index.html#about">About</a>
+      <a class="active" href="index.html#research">Research</a>
+      <a href="cv.pdf" target="_blank" rel="noopener" aria-label="Curriculum vitae (opens in a new tab)">CV ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main-content">
+  <section class="hero wrap" aria-labelledby="project-title">
+    <a class="back" href="index.html#research">← Selected research</a>
+    <div class="project-meta"><span>With <a href="https://www.isye.gatech.edu/users/sen-na">Prof. Sen Na</a></span><span>March 2026–Present</span><span class="status">Work in progress</span></div>
+    <h1 id="project-title">Derivative-free optimization for constrained learning</h1>
+    <p class="lead">How can we solve equality-constrained learning problems when objective evaluations are noisy and costly, and gradients are unavailable?</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="motivation">
+    <div class="section-grid">
+      <h2 class="section-heading" id="motivation">Motivation</h2>
+      <div class="prose">
+        <p>Many learning problems involve decisions whose quality can only be assessed after fitting a model. When training is stochastic, repeated evaluations of the same decision can return different losses. This makes optimization challenging, especially when the decisions must also satisfy constraints.</p>
+        <p>I study these challenges using <strong><a href="https://arxiv.org/abs/2510.22458">derivative-free stochastic sequential quadratic programming (DF-SSQP)</a></strong>, proposed by Prof. Sen Na, with a single-index learning problem as an empirical testbed. The research connects the algorithm's mathematical formulation to its implementation, numerical behavior, and performance in a learning application.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="formulation">
+    <div class="section-grid">
+      <h2 class="section-heading" id="formulation">Problem formulation</h2>
+      <div class="prose">
+        <p>In a volatility forecasting application, the prediction model combines aggregate information with a scalar index of high-dimensional industry information. Instead of compressing those features by a fixed rule, the model uses a direction <i>w</i> to be optimized for prediction.</p>
+        <div class="math-block">
+          <math display="block" aria-label="y hat sub m equals beta u sub m plus F sub theta of w transpose z sub m">
+            <msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>m</mi></msub><mo>=</mo><mi>β</mi><msub><mi>u</mi><mi>m</mi></msub><mo>+</mo><msub><mi>F</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msup><mi>w</mi><mi>⊤</mi></msup><msub><mi>z</mi><mi>m</mi></msub><mo stretchy="false">)</mo>
+          </math>
+        </div>
+        <div class="model-key">
+          <div><strong>Linear component</strong>Aggregate information, <i>u</i><sub>m</sub>.</div>
+          <div><strong>Nonlinear component</strong>A neural link of the industry-level index, <i>w</i><sup>⊤</sup><i>z</i><sub>m</sub>.</div>
+        </div>
+        <p>For each candidate <i>w</i>, a stochastic training procedure fits the model parameters β and θ. The resulting validation mean squared error, <i>L</i>(<i>w</i>, ξ), depends on the training randomness ξ. The outer optimization problem is therefore</p>
+        <div class="math-block">
+          <math display="block" aria-label="minimize over w in R to the d, f of w equals the expectation over xi of L of w xi, subject to w transpose w equals one">
+            <munder><mo>min</mo><mrow><mi>w</mi><mo>∈</mo><msup><mi>ℝ</mi><mi>d</mi></msup></mrow></munder><mspace width="0.5em"/><mi>f</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>𝔼</mi><mi>ξ</mi></msub><mo stretchy="false">[</mo><mi>L</mi><mo stretchy="false">(</mo><mi>w</mi><mo>,</mo><mi>ξ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo>
+            <mspace width="1.1em"/><mtext>s.t.</mtext><mspace width="0.65em"/><msup><mi>w</mi><mi>⊤</mi></msup><mi>w</mi><mo>=</mo><mn>1</mn>
+          </math>
+        </div>
+        <p class="math-note">The unit-norm constraint fixes the scale of the direction. DF-SSQP uses realizations of the validation loss rather than objective gradients.</p>
+
+        <h3 class="subheading">Inner training and outer optimization</h3>
+        <figure>
+          <div class="workflow" role="group" aria-label="Outer optimization uses candidate directions, inner model fits and validation loss feedback to update the direction.">
+            <div class="workflow-label">Outer optimization · DF-SSQP</div>
+            <div class="workflow-row">
+              <div class="workflow-node"><strong>Candidate direction</strong><span>Propose a value of <i>w</i></span></div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="inner-box">
+                <div class="inner-label">One black-box evaluation</div>
+                <div class="workflow-node"><strong>Inner training</strong><span>Fit β and θ at fixed <i>w</i></span></div>
+                <div class="workflow-node"><strong>Validation</strong><span>Evaluate the fitted model</span></div>
+              </div>
+              <div class="flow-arrow" aria-hidden="true">→</div>
+              <div class="workflow-node"><strong>Noisy loss</strong><span>Return <i>L</i>(<i>w</i>, ξ)</span></div>
+            </div>
+            <div class="return-flow">Use the loss feedback to estimate an update and propose new directions.</div>
+          </div>
+          <figcaption>Each outer loss evaluation requires a separate model fit. The optimizer updates the direction using scalar loss feedback while accounting for the equality constraint.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="experiments">
+    <div class="section-grid">
+      <h2 class="section-heading" id="experiments">Experimental investigation</h2>
+      <div class="prose">
+        <p>I have conducted controlled experiments to study the role of direction optimization and the behavior of DF-SSQP in this application.</p>
+        <div class="research-list">
+          <div class="research-item"><h3>Direction optimization</h3><p>Does optimizing the compression direction provide value beyond conventional fixed summaries, such as the mean and a principal component?</p></div>
+          <div class="research-item"><h3>Optimization performance</h3><p>How does DF-SSQP compare with other zeroth-order stochastic optimization methods under comparable objective-evaluation budgets?</p></div>
+          <div class="research-item"><h3>Parameter sensitivity</h3><p>How do the step-size, averaging, and probe schedules affect progress, stability, and constraint satisfaction?</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="ongoing">
+    <div class="section-grid">
+      <h2 class="section-heading" id="ongoing">Ongoing work</h2>
+      <div class="prose">
+        <p>My current work extends the investigation to the second-order variant of DF-SSQP. I am examining the stability of stochastic curvature estimates and the potential for online statistical inference on the optimized direction.</p>
+        <div class="focus-note"><p><strong>Research objective.</strong> Understand when derivative-free stochastic optimization is effective for constrained learning, how its algorithmic choices influence performance, and what can be learned about uncertainty in its solutions.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner"><p>© 2026 Hoonki Yeo · Atlanta, Georgia</p><a href="index.html#research">Selected research</a></div>
+</footer>
+</body>
+</html>
