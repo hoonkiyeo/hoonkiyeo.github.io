@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decision-Relevant Distribution Learning for Resource Allocation under Uncertain Deadlines · Hoonki Yeo</title>
+  <meta name="description" content="Independent research on how shared capacity and uncertain deadlines affect which forecasts help decide which jobs to serve.">
+  <meta name="theme-color" content="#fbfaf7">
+  <meta name="color-scheme" content="light">
+  <link rel="canonical" href="https://hoonkiyeo.github.io/research-uncertain-deadlines.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper:#fbfaf7; --ink:#25332f; --body:#47524e; --muted:#68726c;
+      --blue:#315f79; --blue-light:#edf3f5; --line:#dedfd7;
+      --serif:Georgia,"Times New Roman",serif;
+      --sans:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    * {box-sizing:border-box}
+    html {scroll-padding-top:100px}
+    body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+    h1,h2,h3,p,figure {margin:0}
+    h1,h2,h3 {font-weight:500}
+    p+p {margin-top:14px}
+    a {color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+    a:hover {color:#183c54}
+    a:focus-visible {outline:2px solid var(--blue);outline-offset:5px;border-radius:2px}
+    .wrap {width:min(1040px,calc(100% - 80px));margin-inline:auto}
+    .skip {position:fixed;left:10px;top:10px;z-index:100;padding:8px 15px;background:var(--ink);color:#fff;transform:translateY(-160%)}
+    .skip:focus {transform:none}
+    .site-header {position:sticky;top:0;z-index:20;background:rgba(251,250,247,.96);border-bottom:1px solid var(--line)}
+    .nav {min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand {white-space:nowrap;font-family:var(--serif);font-size:24px;letter-spacing:-.7px;color:var(--ink);text-decoration:none}
+    .nav-links {display:flex;align-items:center;gap:30px}
+    .nav-links a {white-space:nowrap;font-size:14px;color:var(--body);text-decoration:none;padding-block:12px}
+    .nav-links a:hover,.nav-links a.active {color:var(--blue);text-decoration:underline}
+    .hero {padding:62px 0 43px}
+    .back {font-size:14px;text-decoration:none;color:var(--blue)}
+    .back:hover {text-decoration:underline}
+    .project-meta {display:flex;flex-wrap:wrap;gap:6px 19px;align-items:center;color:var(--muted);font-size:13px;margin:24px 0 14px}
+    .project-meta .status {color:var(--blue);font-weight:500}
+    .hero h1 {max-width:950px;font-family:var(--serif);font-size:clamp(37px,5.1vw,59px);line-height:1.13;letter-spacing:-1.8px}
+    .hero .lead {max-width:780px;margin-top:20px;color:var(--body);font-size:19px;line-height:1.65;letter-spacing:-.15px}
+    .section {border-top:1px solid var(--line);padding:40px 0}
+    .section-grid {display:grid;grid-template-columns:190px minmax(0,1fr);gap:44px}
+    .section-grid>* {min-width:0}
+    .section-heading {font-family:var(--serif);font-size:28px;line-height:1.25;letter-spacing:-.7px}
+    .prose {color:var(--body)}
+    .prose strong {color:var(--ink);font-weight:600}
+    .footer {border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+    .footer-inner {display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .footer a {color:var(--body);text-decoration:none}
+    .footer a:hover {text-decoration:underline}
+    @media(max-width:760px) {
+      .wrap {width:calc(100% - 40px)}
+      .nav {min-height:66px;gap:12px}
+      .nav-links {gap:16px}
+      .brand {font-size:21px}
+      .hero {padding:42px 0 34px}
+      .hero h1 {letter-spacing:-1px}
+      .hero .lead {font-size:17px}
+      .section {padding:30px 0}
+      .section-grid {grid-template-columns:1fr;gap:15px}
+      .section-heading {font-size:25px}
+    }
+    @media(max-width:460px) {
+      .wrap {width:calc(100% - 32px)}
+      .nav-links {gap:12px}
+      .nav-links a {font-size:13px}
+      .nav-links a:first-child {display:none}
+      .footer-inner {align-items:flex-start;flex-direction:column;gap:8px}
+    }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="nav wrap">
+    <a class="brand" href="index.html#home">Hoonki Yeo</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="index.html#about">About</a>
+      <a class="active" href="index.html#research">Research</a>
+      <a href="cv.pdf" target="_blank" rel="noopener" aria-label="Curriculum vitae (opens in a new tab)">CV ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main-content">
+  <section class="hero wrap" aria-labelledby="project-title">
+    <a class="back" href="index.html#research">← Selected research</a>
+    <div class="project-meta"><span>Independent research</span><span>December 2026–Present</span><span class="status">Work in progress</span></div>
+    <h1 id="project-title">Decision-Relevant Distribution Learning for Resource Allocation under Uncertain Deadlines</h1>
+    <p class="lead">How does competition for limited resources determine which aspects of deadline distributions matter for allocation decisions?</p>
+  </section>
+
+  <section class="section wrap" aria-labelledby="motivation">
+    <div class="section-grid">
+      <h2 class="section-heading" id="motivation">Motivation</h2>
+      <div class="prose">
+        <p>This question grew out of a team course project on electric vehicle charging. We could predict departure times more accurately, yet the scheduling policies we tested involved trade-offs. At a station with limited power, the immediate question is which vehicle can afford to wait for a charge.</p>
+        <p>My independent research studies the more general problem. Several jobs share a limited resource, each can receive partial service, and each has an uncertain deadline. The goal is to minimize the expected amount of work left unfinished when the jobs depart.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="current-work">
+    <div class="section-grid">
+      <h2 class="section-heading" id="current-work">Current work</h2>
+      <div class="prose">
+        <p>In a two-job example, both jobs need three units of service and can receive one unit per slot. I compared two signals that improve the score for predicting departures by the same amount. One helps distinguish whether a job will leave after one or two more time slots. The other distinguishes between two and three. When there is enough future capacity to serve both jobs at once, only the second signal helps decide which job to serve now. A job that waits needs all three future slots to finish.</p>
+        <p>I am examining how this comparison changes when jobs also compete for future capacity and the scheduler learns which jobs remain one slot at a time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="next-question">
+    <div class="section-grid">
+      <h2 class="section-heading" id="next-question">Next question</h2>
+      <div class="prose">
+        <p>When historical data are limited, can we identify which features of a deadline distribution are worth estimating? I plan to compare how much work is left unfinished when allocations use those estimates and when they use the observed deadline scenarios directly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner"><p>© 2026 Hoonki Yeo · Atlanta, Georgia</p><a href="index.html#research">Selected research</a></div>
+</footer>
+</body>
+</html>
